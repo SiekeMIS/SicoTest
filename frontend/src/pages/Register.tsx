@@ -8,10 +8,10 @@ import { useState } from "react";
 
 // ✅ Esquema de validación con Zod
 const registerSchema = z.object({
-  name: z.string().min(3, "El nombre debe tener al menos 3 caracteres"),
-  email: z.string().email("Correo inválido"),
-  username: z.string().min(3, "El usuario debe tener al menos 3 caracteres"),
-  password: z.string().min(6, "La contraseña debe tener mínimo 6 caracteres"),
+  nombre: z.string().min(1, { message: "El nombre es obligatorio" }),
+  email: z.string().email({ message: "Debe ser un correo válido" }),
+  password: z.string().min(6, { message: "La contraseña debe tener al menos 6 caracteres" }),
+  rol: z.enum(["psicologo", "evaluado", "admin"], { message: "El rol es obligatorio" }),  
 });
 
 // ✅ Tipado para TypeScript
@@ -37,10 +37,10 @@ export default function Register() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          username: data.username,
+          nombre: data.nombre,          // ✅ coincide con Django
           email: data.email,
-          password: data.password,
-          first_name: data.name, // Django usa first_name en su modelo por defecto
+          password_hash: data.password, // ✅ Django espera "password_hash"
+          rol: data.rol,
         }),
       });
 
@@ -78,10 +78,10 @@ export default function Register() {
                   type="text" 
                   placeholder="Nombre completo" 
                   className="w-full outline-none" 
-                  {...register("name")} 
+                  {...register("nombre")} 
                 />
               </div>
-              {errors.name && <p className="text-sm text-red-500 mt-1">{errors.name.message}</p>}
+              {errors.nombre && <p className="text-sm text-red-500 mt-1">{errors.nombre.message}</p>}
             </div>
 
             {/* Email */}
@@ -98,20 +98,6 @@ export default function Register() {
               {errors.email && <p className="text-sm text-red-500 mt-1">{errors.email.message}</p>}
             </div>
 
-            {/* Usuario */}
-            <div>
-              <div className="flex items-center border rounded-lg px-3 py-2 focus-within:ring-2 focus-within:ring-blue-500">
-                <User className="w-5 h-5 text-gray-500 mr-2" />
-                <input 
-                  type="text" 
-                  placeholder="Usuario" 
-                  className="w-full outline-none" 
-                  {...register("username")} 
-                />
-              </div>
-              {errors.username && <p className="text-sm text-red-500 mt-1">{errors.username.message}</p>}
-            </div>
-
             {/* Contraseña */}
             <div>
               <div className="flex items-center border rounded-lg px-3 py-2 focus-within:ring-2 focus-within:ring-blue-500">
@@ -124,6 +110,20 @@ export default function Register() {
                 />
               </div>
               {errors.password && <p className="text-sm text-red-500 mt-1">{errors.password.message}</p>}
+            </div>
+
+            {/* Rol */}
+            <div>
+              <select 
+                className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+                {...register("rol")}
+              >
+                <option value="">Selecciona un rol</option>
+                <option value="psicologo">Psicólogo</option>
+                <option value="evaluado">Evaluado</option>
+                <option value="admin">Administrador</option>
+              </select>
+              {errors.rol && <p className="text-sm text-red-500 mt-1">{errors.rol.message}</p>}
             </div>
 
             {/* Botón */}
