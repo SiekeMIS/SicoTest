@@ -8,7 +8,7 @@ from .serializers import (
 class UsuarioViewSet(viewsets.ModelViewSet):
     queryset = Usuario.objects.all()
     serializer_class = UsuarioSerializer
-
+ 
 
 class TestViewSet(viewsets.ModelViewSet):
     queryset = Test.objects.all()

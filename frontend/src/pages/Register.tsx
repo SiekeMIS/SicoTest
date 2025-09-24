@@ -3,12 +3,11 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Navbar from "../components/Navbar";
 import { motion } from "framer-motion";
-import { User, Mail, Lock } from "lucide-react";
+import { Mail, Lock } from "lucide-react";
 import { useState } from "react";
 
 // ✅ Esquema de validación con Zod
 const registerSchema = z.object({
-  nombre: z.string().min(1, { message: "El nombre es obligatorio" }),
   email: z.string().email({ message: "Debe ser un correo válido" }),
   password: z.string().min(6, { message: "La contraseña debe tener al menos 6 caracteres" }),
   rol: z.enum(["psicologo", "evaluado", "admin"], { message: "El rol es obligatorio" }),  
@@ -37,9 +36,8 @@ export default function Register() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          nombre: data.nombre,          // ✅ coincide con Django
           email: data.email,
-          password_hash: data.password, // ✅ Django espera "password_hash"
+          password: data.password,  // ✅ ahora coincide con el serializer
           rol: data.rol,
         }),
       });
@@ -70,20 +68,6 @@ export default function Register() {
           
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
             
-            {/* Nombre */}
-            <div>
-              <div className="flex items-center border rounded-lg px-3 py-2 focus-within:ring-2 focus-within:ring-blue-500">
-                <User className="w-5 h-5 text-gray-500 mr-2" />
-                <input 
-                  type="text" 
-                  placeholder="Nombre completo" 
-                  className="w-full outline-none" 
-                  {...register("nombre")} 
-                />
-              </div>
-              {errors.nombre && <p className="text-sm text-red-500 mt-1">{errors.nombre.message}</p>}
-            </div>
-
             {/* Email */}
             <div>
               <div className="flex items-center border rounded-lg px-3 py-2 focus-within:ring-2 focus-within:ring-blue-500">

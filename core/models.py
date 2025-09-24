@@ -1,20 +1,25 @@
+from django.contrib.auth.models import AbstractUser
 from django.db import models
 
 
-class Usuario(models.Model):
+class Usuario(AbstractUser):
     ROLES = [
         ('psicologo', 'Psicólogo'),
         ('evaluado', 'Evaluado'),
         ('admin', 'Administrador'),
     ]
-    nombre = models.CharField(max_length=100)
-    email = models.EmailField(unique=True)
-    password_hash = models.CharField(max_length=255)  # puedes usar Django auth más adelante
+
     rol = models.CharField(max_length=20, choices=ROLES)
     fecha_creacion = models.DateTimeField(auto_now_add=True)
- 
+
+    # ⚡ Indicamos que el login será con email, no con username
+    USERNAME_FIELD = "email"
+    REQUIRED_FIELDS = []  # No pedirá username al crear usuario
+
+    email = models.EmailField(unique=True)  # Aseguramos que sea único
+
     def __str__(self):
-        return f"{self.nombre} ({self.rol})"
+        return f"{self.email} ({self.rol})"
 
 
 class Test(models.Model):

@@ -1,10 +1,21 @@
 from rest_framework import serializers
 from .models import Usuario, Test, Pregunta, OpcionRespuesta, Evaluacion, Respuesta, Resultado
 
+
 class UsuarioSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True, required=True)
+
     class Meta:
         model = Usuario
-        fields = '__all__'
+        # 👇 Ya no incluimos username
+        fields = ["id", "email", "password", "rol"]
+
+    def create(self, validated_data):
+        password = validated_data.pop("password")
+        usuario = Usuario(**validated_data)
+        usuario.set_password(password)  # 🔐 encripta la contraseña
+        usuario.save()
+        return usuario
 
 
 class TestSerializer(serializers.ModelSerializer):
